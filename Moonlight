@@ -1,0 +1,28 @@
+const { default: makeWASocket, useMultiFileAuthState } = require('baileys');
+
+async function startBot() {
+    const { state, saveCreds } = await useMultiFileAuthState('./session');
+
+    const sock = makeWASocket({
+        auth: state,
+        printQRInTerminal: true
+    });
+
+    sock.ev.on('creds.update', saveCreds);
+
+    sock.ev.on('messages.upsert', async ({ messages }) => {
+        for (const msg of messages) {
+            if (!msg.message || msg.key.fromMe) continue;
+
+            const text = msg.message.conversation || '';
+
+            if (text.toLowerCase() === 'menu') {
+                await sock.sendMessage(msg.key.remoteJid, {
+                    text: '🤖 BOT WHATSAPP\n\n1. Info\n2. Owner\n3. Bantuan'
+                });
+            }
+        }
+    });
+}
+
+startBot();
